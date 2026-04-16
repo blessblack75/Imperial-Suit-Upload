@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mabief-imperial-suit.netlify.app/sitemap.xml

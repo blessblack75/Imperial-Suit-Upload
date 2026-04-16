@@ -1,0 +1,32 @@
+require('dotenv').config({ path: './imperial.env' });
+const { query } = require('./db');
+
+async function deactivateProduct() {
+  try {
+    console.log("Checking current status...");
+    
+    // 1. Force the update and use 'false' as a boolean
+    await query('UPDATE products SET active = false WHERE id = 1');
+    
+    // 2. Fetch it back specifically to verify
+    const verify = await query('SELECT id, name, active FROM products WHERE id = 1');
+    
+    if (verify.rows.length > 0) {
+      const status = verify.rows[0].active;
+      if (status === false || status === 0) {
+        console.log("✅ CONFIRMED: Product 1 'active' is now FALSE.");
+      } else {
+        console.log("❌ FAILED: Product 1 'active' is still TRUE. Check your database constraints.");
+      }
+      console.table(verify.rows);
+    } else {
+      console.log("❌ Product ID 1 not found.");
+    }
+  } catch (err) {
+    console.error("❌ Database Error:", err.message);
+  } finally {
+    process.exit();
+  }
+}
+
+deactivateProduct();
