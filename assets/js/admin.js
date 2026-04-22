@@ -45,6 +45,30 @@ let testimonialSortable = null;
 
 const sortHandleHtml = `<span class='drag-handle' title='Drag to reorder' aria-hidden='true' style='cursor:grab; color:var(--g); font-size:1.1rem; padding-right:0; user-select:none; vertical-align:middle; display:inline-block; line-height:1;'>⁝⁝</span>`;
 
+/* ── Image Lightbox for Admin ─────────────────────────────────── */
+function openImageLightbox(src) {
+  let lb = g('adminLightbox');
+  if (!lb) {
+    lb = document.createElement('div');
+    lb.id = 'adminLightbox';
+    lb.className = 'modal';
+    lb.innerHTML = `
+      <div class="mc" style="width:min(900px,95vw); padding:10px; background:rgba(10,10,10,0.95); border:1px solid rgba(201,168,76,0.25); border-radius:12px; position:relative; overflow:hidden">
+        <button class="ct ol" style="position:absolute; top:15px; right:15px; z-index:100; border-radius:50%; width:36px; height:36px; display:grid; place-items:center; background:rgba(0,0,0,0.6);" onclick="g('adminLightbox').classList.remove('s')">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+        <img id="lbImg" src="" style="width:100%; height:auto; display:block; border-radius:6px;">
+      </div>
+    `;
+    document.body.appendChild(lb);
+    lb.onclick = (e) => { if (e.target === lb) lb.classList.remove('s'); };
+  }
+  const img = lb.querySelector('#lbImg');
+  if (img) img.src = src;
+  lb.classList.add('s');
+}
+window.openImageLightbox = openImageLightbox;
+
 function orderedIdsFromTable(tableId) {
   const table = g(tableId);
   if (!table) return [];
@@ -125,7 +149,6 @@ function bindDoubleTapSortMode(tbody, sortableInstance, title) {
   if (tbody.dataset.doubleTapSortBound === '1') return;
   tbody.dataset.doubleTapSortBound = '1';
 
-  try { sortableInstance.option('disabled', true); } catch { /* no-op */ }
   try { sortableInstance.option('handle', '.drag-handle'); } catch { /* no-op */ }
 
   let lastTapAt = 0;
@@ -171,7 +194,7 @@ function sortableOpts(onDone) {
     delay: pressHoldDelayMs,
     delayOnTouchOnly: false,
     touchStartThreshold: 6,
-    disabled: true,
+    disabled: false,
     handle: '.drag-handle',
     draggable: 'tr[data-id]',
     ghostClass: 'drag-ghost',
@@ -456,7 +479,7 @@ function ras() {
     tbl.innerHTML = `
       <thead>
         <tr>
-          <th style='width:7ch !important; min-width:7ch !important; max-width:7ch !important; padding:10px 8px; text-align:center; font-weight:600; color:#c9a84c'>#</th>
+          <th style='min-width:8ch; padding:10px 8px; text-align:center; font-weight:600; color:#c9a84c'>#</th>
           <th style='width:180px'>Date & Time</th>
           <th style='width:160px'>Event Type</th>
           <th style='width:100px'>Details</th>
@@ -479,7 +502,7 @@ function rsoc() {
   tbl.innerHTML = `
     <thead>
       <tr>
-        <th style='min-width:10ch; max-width:10ch'>#</th>
+        <th style='min-width:70px'>#</th>
         <th style='min-width:220px'>Platform</th>
         <th>URL</th>
         <th style='width:140px'>Icon</th>
@@ -716,7 +739,7 @@ function rcat() {
   x.innerHTML = `
     <thead>
       <tr>
-        <th style='min-width:30ch; max-width:30ch'>#</th>
+        <th style='min-width:70px'>#</th>
         <th style='min-width:12ch'>Category Name</th>
         <th style='min-width:100px'>Icon Identifier</th>
         <th style='min-width:12ch'>Status</th>
@@ -1162,7 +1185,7 @@ function rpt() {
   g('pt').innerHTML = `
     <thead>
       <tr>
-        <th class='pt-col-idx'>#</th>
+        <th class='pt-col-idx' style='min-width:70px'>#</th>
         <th class='pt-col-thumb'>Thumb</th>
         <th class='pt-col-name'>Product Name</th>
         <th class='pt-col-cats'>Categories</th>
@@ -1195,7 +1218,7 @@ function rpt() {
                 <span class="pt-idx-num">${i + 1}</span>
               </div>
             </td>
-            <td class='pt-col-thumb'>
+            <td class='pt-col-thumb' style="cursor:pointer" onclick="openImageLightbox('${(p.images && p.images[0]) || (p.thumbs && p.thumbs[0]) || PH}')">
               ${floatingBadge}${floatingTimer}
               <img src='${(p.thumbs && p.thumbs[0]) || (p.images && p.images[0]) || PH}' 
                    alt='${p.name}'>
@@ -1388,35 +1411,294 @@ function saveProductOrder() {
 }
 window.saveProductOrder = saveProductOrder;
 
+function ensureProductModal() {
+  let modal = g('peModal');
+  if (modal) return modal;
+
+  modal = document.createElement('div');
+  modal.id = 'peModal';
+  modal.className = 'modal';
+  modal.innerHTML = `
+    <div class="mc pe-mc" style="width:min(820px,96vw);max-height:92vh;overflow:auto;border-radius:16px;padding:0">
+      <div class="pe-header" style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid rgba(201,168,76,.22);position:sticky;top:0;z-index:10;background:linear-gradient(180deg,#111,#0d0d0d);backdrop-filter:blur(4px)">
+        <div>
+          <h3 style="margin:0;font-size:1.25rem;color:var(--g);font-family:'Playfair Display',serif">Product Editor</h3>
+          <p id="pe_subtitle" style="margin:4px 0 0;font-size:.82rem;color:#8f8778"></p>
+        </div>
+        <button class="ct ol" id="peClose" style="padding:8px 14px;border-radius:8px"><i class="fa-solid fa-xmark"></i> Close</button>
+      </div>
+      <div style="padding:16px 20px;display:grid;gap:14px">
+        <input type="hidden" id="e_pid">
+
+        <!-- Row 1: Name + Category -->
+        <div style="display:grid;gap:14px">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Product Name</label>
+            <input id="e_pn" required placeholder="Product name" style="width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Categories</label>
+            <div id="e_pcat" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid rgba(201,168,76,.3);border-radius:8px;background:rgba(26,26,35,.8)"></div>
+          </div>
+        </div>
+
+        <!-- Row 2: Price / Discount / Sale End / New Price -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Price (XAF)</label>
+            <input id="e_pp" type="number" min="1" required style="width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Discount %</label>
+            <input id="e_pdp" type="number" min="0" max="95" value="0" style="width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Sale Ends</label>
+            <input id="e_psd" type="datetime-local" style="width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">New Price (auto)</label>
+            <input id="e_pnp" type="number" readonly placeholder="Auto-calculated" style="width:100%;box-sizing:border-box;opacity:.6">
+          </div>
+        </div>
+
+        <!-- Row 3: Sort / Rating / Badge / Images -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px">
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Sort Order</label>
+            <input id="e_pso" type="number" min="0" placeholder="Auto" style="width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Star Rating (1-5)</label>
+            <input id="e_pr" type="number" min="1" max="5" value="5" style="width:100%;box-sizing:border-box">
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Badge</label>
+            <select id="e_pb" style="width:100%;box-sizing:border-box">
+              <option>None</option><option>NEW</option><option>BESTSELLER</option><option>LIMITED</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">New Images (optional)</label>
+            <input id="e_pi" type="file" accept="image/*" multiple style="width:100%;box-sizing:border-box;font-size:.85rem">
+          </div>
+        </div>
+
+        <!-- Description -->
+        <div>
+          <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Description</label>
+          <textarea id="e_pd" style="width:100%;box-sizing:border-box;min-height:90px"></textarea>
+        </div>
+
+        <!-- Sizes -->
+        <div>
+          <label style="display:block;margin-bottom:6px;font-size:.85rem;color:#d8c9a5;font-weight:600">Sizes Available</label>
+          <div id="e_sz" style="display:flex;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid rgba(201,168,76,.3);border-radius:8px;background:rgba(26,26,35,.8)"></div>
+        </div>
+
+        <!-- Toggles -->
+        <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;padding:14px;border:1px solid rgba(201,168,76,.2);border-radius:10px;background:rgba(26,26,46,.15)">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="e_pcs" type="checkbox" style="width:auto;accent-color:var(--g)"> Custom Size Accepted</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="e_pfd" type="checkbox" style="width:auto;accent-color:var(--g)"> Featured Product</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="e_pso_cb" type="checkbox" style="width:auto;accent-color:var(--g)"> Sold Out</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="e_pa" type="checkbox" style="width:auto;accent-color:var(--g)" checked> Active / Visible</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="e_php" type="checkbox" style="width:auto;accent-color:var(--g)"> Hide Price</label>
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input id="e_phs" type="checkbox" style="width:auto;accent-color:var(--g)"> Hide from Storefront</label>
+        </div>
+
+        <!-- Current images preview -->
+        <div id="pe_imgs_wrap" style="display:none">
+          <label style="display:block;margin-bottom:8px;font-size:.85rem;color:#d8c9a5;font-weight:600">Current Images</label>
+          <div id="pe_imgs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+
+        <!-- Actions -->
+        <div style="display:flex;gap:10px;justify-content:flex-end;padding-top:4px;flex-wrap:wrap">
+          <button class="ct ol" id="peCancel" style="padding:12px 20px">Cancel</button>
+          <button class="ct gold" id="peSave" style="padding:12px 28px;font-weight:900;letter-spacing:.5px"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        </div>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(modal);
+
+  // Category checkboxes
+  const eCat = g('e_pcat');
+  if (eCat) {
+    const cats = (typeof managedCategories === 'function' ? managedCategories() : [])
+      .filter((c) => c && c.name)
+      .sort((a, b) => String(a.name).localeCompare(String(b.name)));
+    eCat.innerHTML = cats.length
+      ? cats.map((c) => `<label style='display:flex;gap:6px;align-items:center;padding:4px 8px;border:1px solid rgba(201,168,76,.22);border-radius:6px;cursor:pointer'><input class='e_pcv' type='checkbox' value='${ehtml(c.name)}' style='width:auto;accent-color:var(--g)'> ${ehtml(c.name)}</label>`).join('')
+      : '<span style="color:#b8aa89">No categories.</span>';
+  }
+
+  // Size checkboxes
+  const eSz = g('e_sz');
+  if (eSz) {
+    const sizeOptions = (typeof SZ !== 'undefined' && Array.isArray(SZ) && SZ.length) ? SZ : ['XS', 'S', 'M', 'L', 'XL', 'XXL', 'XXXL'];
+    eSz.innerHTML = sizeOptions.map((s) => `<label style='display:flex;gap:6px;align-items:center;padding:4px 8px;border:1px solid rgba(201,168,76,.22);border-radius:6px;cursor:pointer'><input class='e_sc' type='checkbox' value='${ehtml(s)}' style='width:auto;accent-color:var(--g)'> ${ehtml(s)}</label>`).join('');
+  }
+
+  // Auto-calculate discount preview
+  const peCalc = () => {
+    const price = Number(g('e_pp')?.value || 0);
+    const disc = normalizeDiscountPercent(g('e_pdp')?.value);
+    const target = g('e_pnp');
+    if (!target) return;
+    target.value = (Number.isFinite(price) && price > 0 && disc > 0) ? String(discountedPrice(price, disc)) : '';
+  };
+  if (g('e_pp')) g('e_pp').addEventListener('input', peCalc);
+  if (g('e_pdp')) g('e_pdp').addEventListener('input', peCalc);
+  if (g('e_psd')) g('e_psd').addEventListener('input', peCalc);
+
+  // Close actions
+  const closePe = () => { modal.classList.remove('s'); };
+  if (g('peClose')) g('peClose').onclick = closePe;
+  if (g('peCancel')) g('peCancel').onclick = closePe;
+  modal.addEventListener('click', (e) => { if (e.target === modal) closePe(); });
+
+  // Save action
+  if (g('peSave')) {
+    g('peSave').onclick = async () => {
+      const sync = (from, to) => { const el = g(from); const t = g(to); if (el && t) t.value = el.value; };
+      const syncChk = (from, to) => { const el = g(from); const t = g(to); if (el && t) t.checked = el.checked; };
+      sync('e_pid', 'pid');
+      sync('e_pn', 'pn');
+      sync('e_pp', 'pp');
+      sync('e_pdp', 'pdp');
+      sync('e_psd', 'psd');
+      sync('e_pso', 'pso');
+      sync('e_pr', 'pr');
+      sync('e_pb', 'pb');
+      sync('e_pd', 'pd');
+      syncChk('e_pcs', 'pcs');
+      syncChk('e_pfd', 'pfd');
+      syncChk('e_pso_cb', 'pso_cb');
+      syncChk('e_pa', 'pa');
+      syncChk('e_php', 'php');
+      syncChk('e_phs', 'phs');
+      const ecats = [...document.querySelectorAll('.e_pcv')];
+      document.querySelectorAll('.pcv').forEach((x) => { x.checked = ecats.some((e) => e.value === x.value && e.checked); });
+      const esizes = [...document.querySelectorAll('.e_sc')];
+      document.querySelectorAll('.sc').forEach((x) => { x.checked = esizes.some((e) => e.value === x.value && e.checked); });
+      const eFiles = g('e_pi');
+      const oFiles = g('pi');
+      if (eFiles && oFiles) {
+        try {
+          const dt = new DataTransfer();
+          [...eFiles.files].forEach((f) => dt.items.add(f));
+          oFiles.files = dt.files;
+        } catch {}
+      }
+      closePe();
+      await sp({ preventDefault: () => {} });
+    };
+  }
+
+  return modal;
+}
+
 function editProduct(i) {
   const p = S.p.find((x) => x.id === i);
   if (!p) return;
+  const modal = ensureProductModal();
+
+  // ── Populate modal fields ─────────────────────────────────────────
   const cats = Array.isArray(p.categories) && p.categories.length ? p.categories : [p.category];
-  g('pid').value = p.id;
-  g('pn').value = p.name;
-  g('pp').value = p.price;
-  if (g('pdp')) g('pdp').value = normalizeDiscountPercent(p.discountPercent);
-  if (g('psd')) g('psd').value = adminSaleDateTimeValue(p.saleEndsAt);
-  refreshProductDiscountPreview();
-  if (g('pso')) g('pso').value = Number.isInteger(Number(p.sortOrder)) ? Number(p.sortOrder) : 0;
-  g('pd').value = p.description || '';
-  g('pb').value = p.badge || 'None';
-  g('pr').value = p.rating || 5;
-  g('pfd').checked = !!p.featured;
-  g('pso_cb').checked = !!p.sold_out;
-  g('pa').checked = p.active !== false;
-  g('pcs').checked = !!p.customSize;
-  if (g('php')) g('php').checked = !!p.hidePrice;
-  if (g('phs')) g('phs').checked = !!p.hideStorefront;
-  document.querySelectorAll('.pcv').forEach((x) => x.checked = cats.includes(x.value));
-  document.querySelectorAll('.sc').forEach((x) => x.checked = (p.sizes || []).includes(x.value));
-  const formElement = g('pf') || g('pn');
-  if (formElement) {
-    formElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  } else {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  const h3 = modal.querySelector('.pe-header h3');
+  if (h3) h3.textContent = 'Edit Product';
+  const subtitle = g('pe_subtitle');
+  if (subtitle) subtitle.textContent = `ID: ${p.id.slice(0, 12)}…`;
+  const saveBtn = g('peSave');
+  if (saveBtn) saveBtn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save Changes';
+
+  g('e_pid').value = p.id;
+  g('e_pn').value = p.name;
+  g('e_pp').value = p.price;
+  if (g('e_pdp')) g('e_pdp').value = normalizeDiscountPercent(p.discountPercent);
+  if (g('e_psd')) g('e_psd').value = adminSaleDateTimeValue(p.saleEndsAt);
+  if (g('e_pso')) g('e_pso').value = Number.isInteger(Number(p.sortOrder)) ? Number(p.sortOrder) : 0;
+  g('e_pd').value = p.description || '';
+  if (g('e_pb')) g('e_pb').value = p.badge || 'None';
+  if (g('e_pr')) g('e_pr').value = p.rating || 5;
+  if (g('e_pfd')) g('e_pfd').checked = !!p.featured;
+  if (g('e_pso_cb')) g('e_pso_cb').checked = !!p.sold_out;
+  if (g('e_pa')) g('e_pa').checked = p.active !== false;
+  if (g('e_pcs')) g('e_pcs').checked = !!p.customSize;
+  if (g('e_php')) g('e_php').checked = !!p.hidePrice;
+  if (g('e_phs')) g('e_phs').checked = !!p.hideStorefront;
+
+  const eCalcNow = () => {
+    const price = Number(g('e_pp')?.value || 0);
+    const disc = normalizeDiscountPercent(g('e_pdp')?.value);
+    const target = g('e_pnp');
+    if (!target) return;
+    target.value = (Number.isFinite(price) && price > 0 && disc > 0) ? String(discountedPrice(price, disc)) : '';
+  };
+  eCalcNow();
+  document.querySelectorAll('.e_pcv').forEach((x) => { x.checked = cats.includes(x.value); });
+  document.querySelectorAll('.e_sc').forEach((x) => { x.checked = (p.sizes || []).includes(x.value); });
+
+  const imgs = (p.images && p.images.length) ? p.images : (p.thumbs && p.thumbs.length ? p.thumbs : []);
+  const imgsWrap = g('pe_imgs_wrap');
+  const imgsGrid = g('pe_imgs');
+  if (imgsWrap && imgsGrid) {
+    if (imgs.length) {
+      imgsGrid.innerHTML = imgs.map((src) => `<img src="${ehtml(src)}" alt="product image" style="width:140px;height:140px;object-fit:cover;border-radius:10px;border:1px solid rgba(201,168,76,.35);cursor:pointer" onclick="openImageLightbox('${ehtml(src)}')">`).join('');
+      imgsWrap.style.display = 'block';
+    } else {
+      imgsWrap.style.display = 'none';
+    }
   }
+  if (g('e_pi')) g('e_pi').value = '';
+  modal.classList.add('s');
 }
+
+
+/* ── Open the product modal in CREATE mode ─────────────────────── */
+function openCreateProductModal() {
+  const modal = ensureProductModal();
+
+  // ── Switch to CREATE mode ────────────────────────────────────────
+  const h3 = modal.querySelector('.pe-header h3');
+  if (h3) h3.textContent = 'New Product';
+  const subtitle = g('pe_subtitle');
+  if (subtitle) subtitle.textContent = 'Fill in the details below to add a new product.';
+
+  // Clear all fields
+  if (g('e_pid')) g('e_pid').value = '';
+  if (g('e_pn')) g('e_pn').value = '';
+  if (g('e_pp')) g('e_pp').value = '';
+  if (g('e_pdp')) g('e_pdp').value = '0';
+  if (g('e_psd')) g('e_psd').value = '';
+  if (g('e_pnp')) g('e_pnp').value = '';
+  if (g('e_pso')) g('e_pso').value = '';
+  if (g('e_pr')) g('e_pr').value = '5';
+  if (g('e_pb')) g('e_pb').value = 'None';
+  if (g('e_pd')) g('e_pd').value = '';
+  if (g('e_pcs')) g('e_pcs').checked = false;
+  if (g('e_pfd')) g('e_pfd').checked = false;
+  if (g('e_pso_cb')) g('e_pso_cb').checked = false;
+  if (g('e_pa')) g('e_pa').checked = true;
+  if (g('e_php')) g('e_php').checked = false;
+  if (g('e_phs')) g('e_phs').checked = false;
+  if (g('e_pi')) g('e_pi').value = '';
+  document.querySelectorAll('.e_pcv').forEach((x) => { x.checked = false; });
+  document.querySelectorAll('.e_sc').forEach((x) => { x.checked = false; });
+
+  // Update save button label
+  const saveBtn = g('peSave');
+  if (saveBtn) saveBtn.innerHTML = '<i class="fa-solid fa-plus"></i> Create Product';
+
+  // Hide image strip (no existing images for a new product)
+  const imgsWrap = g('pe_imgs_wrap');
+  if (imgsWrap) imgsWrap.style.display = 'none';
+
+  // Open
+  modal.classList.add('s');
+}
+window.openCreateProductModal = openCreateProductModal;
 
 function deleteProduct(i) {
   S.cf = async () => {
@@ -1444,6 +1726,7 @@ function deleteProduct(i) {
 }
 window.editProduct = editProduct;
 window.deleteProduct = deleteProduct;
+window.openCreateProductModal = openCreateProductModal;
 
 function toggleProductActive(idValue) {
   const row = (Array.isArray(S.p) ? S.p : []).find((p) => String(p.id) === String(idValue));
@@ -1578,7 +1861,7 @@ function renderOrdersLog() {
   g('ot').innerHTML = `
     <thead>
       <tr>
-        <th style='width:6ch; min-width:6ch; max-width:6ch; text-align:center'>#</th>
+        <th style='min-width:8ch; text-align:center'>#</th>
         <th style='width:12ch; min-width:12ch'>Order ID</th>
         <th style='width:150px; min-width:150px'>Date</th>
         <th style='min-width:180px'>Customer</th>
@@ -1661,7 +1944,7 @@ function rtt() {
   g('tbt').innerHTML = `
     <thead>
       <tr>
-        <th style='min-width:10ch; max-width:10ch'>#</th>
+        <th style='min-width:70px'>#</th>
         <th style='width:80px; min-width:80px; max-width:80px'>Client</th>
         <th style='width:12ch'>City</th>
         <th>Message</th>
@@ -1932,7 +2215,7 @@ function renderStoreLocationsAdminTable() {
   host.innerHTML = `
     <thead>
       <tr>
-        <th style='min-width:10ch; max-width:10ch'>#</th>
+        <th style='min-width:70px'>#</th>
         <th style='min-width:16ch'>Store</th>
         <th>Address</th>
         <th style='min-width:12ch'>Status</th>
@@ -2277,7 +2560,7 @@ function renderDeliveryFeesEditor() {
     <table class='tbl'>
       <thead>
         <tr>
-          <th style='min-width:10ch; max-width:10ch'>#</th>
+          <th style='min-width:70px'>#</th>
           <th style='min-width:16ch'>City</th>
           <th style='width:160px'>Delivery Fee (XAF)</th>
           <th style='width:100px; text-align:center'>Action</th>
@@ -2462,7 +2745,7 @@ function ram() {
   g('adt').innerHTML = `
     <thead>
       <tr>
-        <th style='min-width:10ch; max-width:10ch'>#</th>
+        <th style='min-width:70px'>#</th>
         <th>Admin Name</th>
         <th style='width:140px; text-align:center'>Actions</th>
       </tr>
