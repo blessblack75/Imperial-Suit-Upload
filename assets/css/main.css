@@ -115,9 +115,24 @@ a {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 200;
-  padding: 12px 20px;
+  padding: 12px 16px;
   transition: .3s;
   border-bottom: 1px solid transparent
+}
+
+@media (max-width:479px) {
+  .nav {
+    padding: 10px 12px
+  }
+
+  .act {
+    gap: 6px
+  }
+
+  .i {
+    width: 34px;
+    height: 34px
+  }
 }
 
 .nav.sc {
@@ -254,7 +269,7 @@ a {
 }
 
 .hero {
-  min-height: 100vh;
+  min-height: 100svh;
   position: relative;
   display: grid;
   place-items: center;
@@ -390,6 +405,18 @@ a {
   padding: 58px 16px
 }
 
+@media (max-width:767px) {
+  #store section {
+    padding: 40px 14px
+  }
+}
+
+@media (max-width:479px) {
+  #store section {
+    padding: 32px 12px
+  }
+}
+
 .tt {
   text-align: center;
   margin-bottom: 16px
@@ -411,10 +438,16 @@ a {
   position: sticky;
   top: 64px;
   background: rgba(10, 10, 10, .9);
-  margin: 0px 0;
-  padding-bottom: 0px;
+  margin: 0;
+  padding: 8px 16px;
   border-bottom: 1px solid rgba(201, 168, 76, .2);
-  z-index: 100
+  z-index: 100;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none
+}
+
+.cats::-webkit-scrollbar {
+  display: none
 }
 
 .cats.stuck {
@@ -446,6 +479,28 @@ a {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px
+}
+
+/* Search input styling */
+#prods > input#ps {
+  margin: 12px 0 0;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font-size: 1rem;
+  border-radius: 12px;
+  padding: 12px 16px;
+  border: 1px solid rgba(201, 168, 76, .28);
+  background: rgba(26, 26, 35, .9);
+  color: var(--c);
+  transition: border-color .2s, box-shadow .2s
+}
+
+#prods > input#ps:focus {
+  outline: none;
+  border-color: var(--g);
+  box-shadow: 0 0 0 3px rgba(201, 168, 76, .12)
 }
 
 .card {
@@ -1449,6 +1504,13 @@ textarea {
   gap: 12px
 }
 
+@media (max-width: 640px) {
+  .fi {
+    grid-template-columns: 1fr;
+    gap: 20px
+  }
+}
+
 .fb {
   border-top: 1px solid rgba(201, 168, 76, .2);
   text-align: center;
@@ -1606,9 +1668,6 @@ textarea {
   .g {
     grid-template-columns: repeat(2, minmax(0, 1fr))
   }
-}
-
-@media (max-width:767px) {
 
   .ap.on #catSaveOrderBtn,
   .ap.on #socSaveOrderBtn {
@@ -1618,10 +1677,94 @@ textarea {
   }
 }
 
+/* Single column on small phones */
+@media (max-width:479px) {
+  .g {
+    grid-template-columns: 1fr
+  }
+
+  /* Hero CTA buttons stack nicely */
+  .cta {
+    flex-direction: column;
+    align-items: center;
+    gap: 8px
+  }
+
+  .cta .ct {
+    width: 100%;
+    max-width: 280px;
+    text-align: center
+  }
+
+  /* Categories bar compact on very small screens */
+  .cp {
+    padding: 7px 10px;
+    font-size: .82rem
+  }
+
+  /* Hero reduced padding */
+  .hero {
+    padding: 90px 16px 48px
+  }
+
+  /* Logo text scale on very small screens */
+  .logo h1 {
+    font-size: 1.2rem
+  }
+
+  .logo p {
+    display: none
+  }
+}
+
 @media (min-width:1025px) {
   .hero {
     background-attachment: fixed, fixed
   }
+}
+
+/* ===== INLINE SECTION GRID OVERRIDES (RESPONSIVE) ===== */
+/* About section 2-col grid (inline style) - make responsive */
+@media (max-width:767px) {
+  #about > div {
+    grid-template-columns: 1fr !important;
+    gap: 24px !important
+  }
+
+  #about > div > div:last-child {
+    min-height: 200px !important
+  }
+}
+
+/* Featured section grid (inline style) - make responsive */
+@media (max-width:767px) {
+  #feat #fg {
+    grid-template-columns: 1fr !important;
+    display: grid !important
+  }
+
+  .feat-side {
+    display: none !important
+  }
+
+  .feat-card.feat-lg {
+    min-height: 280px !important
+  }
+}
+
+@media (min-width:768px) and (max-width:1023px) {
+  #feat #fg {
+    grid-template-columns: 1.2fr 1fr !important
+  }
+
+  .feat-side {
+    grid-template-rows: repeat(2, minmax(0, 280px)) !important
+  }
+}
+
+/* Testimonials min height */
+#test {
+  overflow: hidden
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -2767,10 +2910,7 @@ label.req::after {
 
   #admin .tbl th:nth-child(3),
   #admin .tbl td:nth-child(3) {
-  #admin .tbl th:nth-child(3),
-  #admin .tbl td:nth-child(3) {
-    min-width: 18px !important;
-    max-width: 25px;
+    min-width: 140px;
     word-wrap: break-word;
     overflow-wrap: break-word
   }
@@ -3055,8 +3195,9 @@ label.req::after {
 
   #admin #evt th:nth-child(1),
   #admin #evt td:nth-child(1) {
-    min-width: 50px !important;
-    max-width: 50px !important;
+    width: 1% !important;
+    min-width: fit-content !important;
+    white-space: nowrap !important;
   }
 
   /* Time - WIDER */
@@ -3083,8 +3224,9 @@ label.req::after {
 
   #admin #evt th:nth-child(1),
   #admin #evt td:nth-child(1) {
-    min-width: 50px !important;
-    max-width: 50px !important;
+    width: 1% !important;
+    min-width: fit-content !important;
+    white-space: nowrap !important;
   }
 
   /* Time - WIDER */
@@ -3111,8 +3253,9 @@ label.req::after {
 
   #admin #evt th:nth-child(1),
   #admin #evt td:nth-child(1) {
-    min-width: 50px !important;
-    max-width: 50px !important;
+    width: 1% !important;
+    min-width: fit-content !important;
+    white-space: nowrap !important;
   }
 
   /* Time - WIDER */
@@ -3151,7 +3294,7 @@ label.req::after {
   #admin #ot {
     width: max-content !important;
     min-width: 1040px !important;
-    table-layout: fixed !important;
+    table-layout: auto !important;
   }
 
   /* Column hardening for small screens */
@@ -3394,8 +3537,9 @@ label.req::after {
 
   #admin #catTbl th:nth-child(1),
   #admin #catTbl td:nth-child(1) {
-    min-width: 50px !important;
-    max-width: 50px !important;
+    width: 1% !important;
+    min-width: fit-content !important;
+    white-space: nowrap !important;
   }
 
   #admin #catTbl th:nth-child(2),
@@ -3495,11 +3639,10 @@ label.req::after {
 
 /* Product table: Fluid layout for professional feel on all screens */
 #admin #pt {
-  /* Lock the "tablet" (≈785px) table sizing across all screens.
-     Wrapper already scrolls horizontally, so let the table keep its natural width. */
-  table-layout: fixed !important;
+  /* Wrapper scrolls horizontally; table adapts column widths to content */
+  table-layout: auto !important;
   width: max-content !important;
-  min-width: 785px !important;
+  min-width: min(785px, 100%) !important;
 }
 
 #admin #pt th,
@@ -3510,16 +3653,18 @@ label.req::after {
 
 /* Base column styles (Mobile & Global) */
 #admin #pt .pt-col-idx {
-  width: 50px;
-  min-width: 45px;
+  width: 1%;
+  min-width: fit-content;
   text-align: center;
+  white-space: nowrap !important;
 }
 
 #admin #pt .pt-idx-wrap {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 8px;
+  white-space: nowrap !important;
 }
 
 #admin #pt .pt-idx-num {
@@ -3755,7 +3900,8 @@ label.req::after {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  gap: 2px !important;
+  gap: 6px !important;
+  white-space: nowrap !important;
 }
 
 #admin #pt .pt-col-idx .drag-handle {
@@ -3763,6 +3909,13 @@ label.req::after {
   height: 19px !important;
   min-width: 11px !important;
   margin: 0 !important;
+  cursor: grab;
+  transition: color 0.2s, transform 0.2s;
+}
+
+#admin #pt .pt-col-idx .drag-handle:hover {
+  color: #fff !important;
+  transform: scale(1.2);
 }
 
 #admin #pt .pt-col-active,
